@@ -1,0 +1,17 @@
+scrcpy 5.0.1 <https://github.com/Genymobile/scrcpy>
+INFO: ADB device found:
+INFO:     -->   (usb)  RQCX902ZZKY                     device  SM_S928B
+INFO:         (tcpip)  emulator-5554                   device  sdk_gphone64_x86_64
+/home/matheus-pereira/dev-workspace/dex-research/tools/scrcpy-android17-build/scrcpy-server: 1 file pushed, 0 skipped. 279.0 MB/s (99629 bytes in 0.000s)
+[server] INFO: Device: [samsung] samsung SM-S928B (Android 17)
+INFO: Renderer: opengl
+INFO: OpenGL version: 4.6 (Compatibility Profile) Mesa 26.0.8-1ubuntu0.3
+INFO: Trilinear filtering enabled
+INFO: Trilinear filtering disabled for VA-API frames
+INFO: Interop: vaapi
+WARN: Could not set window icon: wayland: cannot set icon; required xdg_toplevel_icon_v1 protocol not supported
+INFO: Video decoding: vaapi
+[server] ERROR: Display 10 not found
+List of displays:
+    --display-id=0    (1440x3120)
+ERROR: Demuxer error

@@ -1,0 +1,8 @@
+[package]
+name = "dex-protocol"
+version = "0.1.0"
+edition = "2021"
+publish = false
+description = "Offline reconstruction of Samsung DeX control frames"
+
+[dependencies]

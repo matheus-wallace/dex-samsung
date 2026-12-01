@@ -1,0 +1,13 @@
+DeX device diagnostics (read-only)
+Model: SM-S928B
+Android: 17
+SDK: 37
+One UI property: 90000
+Build: S928BXXS6EZJ1
+android.software.freeform_window_management: true
+android.software.activities_on_secondary_displays: true
+Legacy desktopmode service: false
+WMShell desktopmode commands: true
+Legacy Control port 30830: not listening at observation time
+Legacy Files port 30831: not listening at observation time
+Port absence does not prove service removal or incompatibility.

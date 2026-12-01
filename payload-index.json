@@ -1,0 +1,290 @@
+[
+  {
+    "file": "filEFD00B4DC98D230BBEE7AA2C32915448",
+    "size": 3962680,
+    "OriginalFilename": "UpdateClient.exe",
+    "InternalName": "UpdateClient.exe",
+    "FileDescription": "UpdateClient",
+    "ProductName": "Samsung DeX UpdateClient"
+  },
+  {
+    "file": "fil40E5A8E132500B03BAD6B19B7B30958B",
+    "size": 611328
+  },
+  {
+    "file": "fil8B4613152A4548D3FD408F542CB13D85",
+    "size": 2586112
+  },
+  {
+    "file": "filAD5FB7801CDD15AF08DEA50523F2E4CF",
+    "size": 41984
+  },
+  {
+    "file": "fil7833E534870A67B673E26297C1B81EEC",
+    "size": 539136,
+    "OriginalFilename": "freetype.dll",
+    "InternalName": "freetype",
+    "FileDescription": "Font Rendering Library",
+    "ProductName": "FreeType"
+  },
+  {
+    "file": "fil965A6F9714C5FBDF3D563CF9E9A7177D",
+    "size": 551096
+  },
+  {
+    "file": "filAFCACDCB48F834C1CAD7D71C1CC09A59",
+    "size": 164864
+  },
+  {
+    "file": "fil6376245C3F7E850D9DC4623A80C4E0C8",
+    "size": 658944
+  },
+  {
+    "file": "fil71773AAED7847318B89C928EDB30EFFD",
+    "size": 59904,
+    "OriginalFilename": "MFCM90.DLL",
+    "InternalName": "MFCM90.DLL",
+    "FileDescription": "MFC Managed Library - Retail Version",
+    "ProductName": "Microsoft"
+  },
+  {
+    "file": "fil36CF1F1853A94E9BA24945BB6A668844",
+    "size": 279059
+  },
+  {
+    "file": "fil776BFC31A9CC1DBE1F5869C977584D02",
+    "size": 20852080,
+    "InternalName": "Samsung USB Driver for Mobile Phones",
+    "FileDescription": "Samsung USB Driver for Mobile Phones ",
+    "ProductName": "Samsung USB Driver for Mobile Phones"
+  },
+  {
+    "file": "fil0F0D517344A4EF76FF9E7DA49A50FF37",
+    "size": 121856
+  },
+  {
+    "file": "fil52A461532ECD611C9C43AE0A6CECE789",
+    "size": 135680
+  },
+  {
+    "file": "filC0F4E45A535E9203ED0DD5EC366A6B6F",
+    "size": 56320
+  },
+  {
+    "file": "fil3E9EA535D17CAD90805680B5E0A13C08",
+    "size": 569680,
+    "OriginalFilename": "MSVCP90.DLL",
+    "InternalName": "MSVCP90.DLL",
+    "FileDescription": "Microsoft",
+    "ProductName": "Microsoft"
+  },
+  {
+    "file": "fil86A69C988BBDEBEFF4B83BA75330AAE9",
+    "size": 152576
+  },
+  {
+    "file": "filD6597288A0DBE1F14E11A49D0F1E8987",
+    "size": 143096
+  },
+  {
+    "file": "fil5B8B64B3D07A19A644622979D3634324",
+    "size": 775904,
+    "OriginalFilename": "msvcr100_clr0400.dll",
+    "InternalName": "msvcr100_clr0400.dll",
+    "FileDescription": "Microsoft",
+    "ProductName": "Microsoft"
+  },
+  {
+    "file": "filDF1AC7C35FF5F1D1EE2970F01D2BBDA3",
+    "size": 9728
+  },
+  {
+    "file": "fil61BFAAD15A0F5BC4F54F48512F7FC7F6",
+    "size": 4011320,
+    "OriginalFilename": "ErrorReport.exe",
+    "InternalName": "ErrorReport.exe",
+    "FileDescription": "ErrorReport",
+    "ProductName": "Samsung DeX"
+  },
+  {
+    "file": "fil44F30135708B4A90F1DC671757A33B7A",
+    "size": 1130496
+  },
+  {
+    "file": "fil320116CC98DCB11D79A7A1892667816D",
+    "size": 1998168,
+    "OriginalFilename": "D3DX9D.dll",
+    "InternalName": "D3DX9D.dll",
+    "FileDescription": "Direct3D 9 Extensions",
+    "ProductName": "Microsoft"
+  },
+  {
+    "file": "fil4759FD814725ED7BA7C9667C94D8FF7D",
+    "size": 1178112,
+    "OriginalFilename": "chord_native.dll",
+    "InternalName": "chord_native.dll",
+    "ProductName": "Chord"
+  },
+  {
+    "file": "filAFD241F919CBE4F3A14C921FAFDE17CB",
+    "size": 1156600,
+    "OriginalFilename": "MFC90.DLL",
+    "InternalName": "MFC90.DLL",
+    "FileDescription": "MFCDLL Shared Library - Retail Version",
+    "ProductName": "Microsoft"
+  },
+  {
+    "file": "fil79ADF3E8C4EE50A956262BC27A667BCF",
+    "size": 117248
+  },
+  {
+    "file": "fil97CC81E62927D386CB754EEA4416CF30",
+    "size": 55808,
+    "OriginalFilename": "pthreadVC2.DLL",
+    "InternalName": "pthreadVC2.DLL",
+    "FileDescription": "MS C x86",
+    "ProductName": "POSIX Threads for Windows LPGL"
+  },
+  {
+    "file": "filEDD0F49DD8BAC842ED610B657C11F061",
+    "size": 3036672
+  },
+  {
+    "file": "filA11ED384E7497C4131E39E8151474D0F",
+    "size": 653136,
+    "OriginalFilename": "MSVCR90.DLL",
+    "InternalName": "MSVCR90.DLL",
+    "FileDescription": "Microsoft",
+    "ProductName": "Microsoft"
+  },
+  {
+    "file": "fil0C9D7DAA9FC2CAE69EFB5F5F37BFE738",
+    "size": 3781960,
+    "OriginalFilename": "MFC90U.DLL",
+    "InternalName": "MFC90U.DLL",
+    "FileDescription": "MFCDLL Shared Library - Retail Version",
+    "ProductName": "Microsoft"
+  },
+  {
+    "file": "filE2854A885AE3F22AA8D48B3F6DAB8E05",
+    "size": 10033464,
+    "OriginalFilename": "SamsungDeX.exe",
+    "InternalName": "SamsungDeX.exe",
+    "FileDescription": "Samsung DeX",
+    "ProductName": "Samsung DeX"
+  },
+  {
+    "file": "filA804FE7264B6C5149D3FAFCCD50945CD",
+    "size": 74752,
+    "OriginalFilename": "zlib1.dll",
+    "InternalName": "zlib1.dll",
+    "FileDescription": "zlib data compression library",
+    "ProductName": "zlib"
+  },
+  {
+    "file": "fil385FCCFCC3678477151C991105E09AAB",
+    "size": 6677504,
+    "OriginalFilename": "SLocales.dll",
+    "InternalName": "SLocales.dll",
+    "FileDescription": "SLocales",
+    "ProductName": "Samsung DeX"
+  },
+  {
+    "file": "filBFAA5F93565A8D6C8F8924EE9B954987",
+    "size": 4467200,
+    "OriginalFilename": "NativeSamsungDexFramework.dll",
+    "InternalName": "NativeSamsungDexFramework.dll",
+    "FileDescription": "NativeSamsungDexFramework",
+    "ProductName": "Samsung DeX"
+  },
+  {
+    "file": "fil28F7A9478894C77C5F6C2A95DAA4B459",
+    "size": 270336,
+    "OriginalFilename": "log4net.dll",
+    "InternalName": "log4net.dll",
+    "FileDescription": "Apache log4net for .NET Framework 4.5",
+    "ProductName": "log4net"
+  },
+  {
+    "file": "fil366DF4EE46DB8278A686C65CF5DEA4EB",
+    "size": 918016
+  },
+  {
+    "file": "filEF798155DDD90BA6F5F747CE5013F5B6",
+    "size": 358712,
+    "OriginalFilename": "LauncherAsUser.exe",
+    "InternalName": "LauncherAsUser.exe",
+    "FileDescription": "LauncherAsUser",
+    "ProductName": "Samsung DeX"
+  },
+  {
+    "file": "fil1A67FC3F297506E6F1AA2590D172A8C5",
+    "size": 354616,
+    "OriginalFilename": "CrashDumpWriter.exe",
+    "InternalName": "CrashDumpWriter",
+    "FileDescription": "CrashDumpWriter",
+    "ProductName": "Samsung DeX"
+  },
+  {
+    "file": "fil9606BEF7526D7038FE9B3B7EFA6EBD82",
+    "size": 362808,
+    "OriginalFilename": "CmdFirewall.exe",
+    "InternalName": "CmdFirewall",
+    "FileDescription": "CmdFirewall",
+    "ProductName": "Samsung DeX"
+  },
+  {
+    "file": "fil82D36BEBC804A4A5CD94E9E52583BC57",
+    "size": 225280,
+    "OriginalFilename": "MSVCM90.DLL",
+    "InternalName": "MSVCM90.DLL",
+    "FileDescription": "Microsoft",
+    "ProductName": "Microsoft"
+  },
+  {
+    "file": "fil16685DC0086F8FB51C1A5F199AF937C2",
+    "size": 222208
+  },
+  {
+    "file": "filF4376DFB441D6CDA34C3B3DC716767A8",
+    "size": 59904,
+    "OriginalFilename": "MFCM90U.DLL",
+    "InternalName": "MFCM90U.DLL",
+    "FileDescription": "MFC Managed Library - Retail Version",
+    "ProductName": "Microsoft"
+  },
+  {
+    "file": "filDB6589671EED274B12211EE28EDC0D7C",
+    "size": 827704,
+    "OriginalFilename": "LicenseAgreement.exe",
+    "InternalName": "LicenseAgreement.exe",
+    "FileDescription": "LicenseAgreement",
+    "ProductName": "LicenseAgreement"
+  },
+  {
+    "file": "fil3B2CF9AFC0053B2C0899776E40AC21C4",
+    "size": 230529
+  },
+  {
+    "file": "fil19F5C64500F14D4D7EAC0A4F937B5CF2",
+    "size": 13525504
+  },
+  {
+    "file": "fil33AE6C330E1F5BDEACDF247138D15550",
+    "size": 2863104,
+    "OriginalFilename": "SCommon.dll",
+    "InternalName": "SCommon.dll",
+    "FileDescription": "SCommon",
+    "ProductName": "Samsung DeX"
+  },
+  {
+    "file": "fil06F9A4E69D0D1D99C19EB9B347120096",
+    "size": 3549696
+  },
+  {
+    "file": "fil1442353B92ECE5E57D90503F1351261F",
+    "size": 726208,
+    "FileDescription": "MSS CS Connectivity Library",
+    "ProductName": "MSS CS"
+  }
+]

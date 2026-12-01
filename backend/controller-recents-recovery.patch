@@ -1,0 +1,37 @@
+--- a/server/src/main/java/com/genymobile/scrcpy/control/Controller.java
++++ b/server/src/main/java/com/genymobile/scrcpy/control/Controller.java
+@@ -445,6 +445,10 @@
+             assert displayId != Device.DISPLAY_ID_NONE;
+             scheduleDisplayPowerOff(displayId);
+         }
++        if (displayId == Device.DISPLAY_ID_NONE && action == KeyEvent.ACTION_UP
++                && (keycode == KeyEvent.KEYCODE_HOME || keycode == KeyEvent.KEYCODE_BACK)) {
++            RecentsRecovery.schedule(getActionDisplayId());
++        }
+         return injectKeyEvent(action, keycode, repeat, metaState, Device.INJECT_MODE_ASYNC);
+     }
+ 
+@@ -519,6 +523,13 @@
+ 
+         Point point = pair.first;
+         int targetDisplayId = pair.second;
++        if (displayId == Device.DISPLAY_ID_NONE && action == MotionEvent.ACTION_UP) {
++            DisplayInfo navigationDisplay = ServiceManager.getDisplayManager().getDisplayInfo(targetDisplayId);
++            if (navigationDisplay != null && RecentsRecovery.isHomeOrBack(point.getX(), point.getY(),
++                    navigationDisplay.getSize().getHeight(), navigationDisplay.getDpi())) {
++                RecentsRecovery.schedule(targetDisplayId);
++            }
++        }
+ 
+         int pointerIndex = pointersState.getPointerIndex(pointerId);
+         if (pointerIndex == -1) {
+@@ -744,6 +755,9 @@
+         if (actionDisplayId == Device.DISPLAY_ID_NONE) {
+             return false;
+         }
++        if (displayId == Device.DISPLAY_ID_NONE && keyCode == KeyEvent.KEYCODE_BACK) {
++            RecentsRecovery.schedule(actionDisplayId);
++        }
+         return Device.pressReleaseKeycode(keyCode, actionDisplayId, injectMode);
+     }
+ 

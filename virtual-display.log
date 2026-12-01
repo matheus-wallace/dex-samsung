@@ -1,0 +1,19 @@
+/home/matheus-pereira/dev-workspace/dex-research/tools/scrcpy-linux-x86_64-v5.0.1/scrcpy-server: 1 file pushed, 0 skipped. 449.5 MB/s (733930 bytes in 0.002s)
+[server] INFO: Device: [samsung] samsung SM-S928B (Android 17)
+WARN: Could not set window icon: wayland: cannot set icon; required xdg_toplevel_icon_v1 protocol not supported
+ERROR: [FFmpeg] Failed to initialise VAAPI connection: -1 (unknown libva error).
+ERROR: Could not create VA-API device: Input/output error
+[server] INFO: New display: 1920x1080/160 (id=6)
+scrcpy 5.0.1 <https://github.com/Genymobile/scrcpy>
+INFO: ADB device found:
+INFO:     -->   (usb)  RQCX902ZZKY                     device  SM_S928B
+INFO:         (tcpip)  emulator-5554                   device  sdk_gphone64_x86_64
+INFO: Renderer: opengl
+INFO: OpenGL version: 4.6 (Compatibility Profile) Mesa 26.0.8-1ubuntu0.3
+INFO: Trilinear filtering enabled
+INFO: Trilinear filtering disabled for VA-API frames
+INFO: Interop: vaapi
+INFO: Hardware decoding unavailable; using software decoding
+INFO: Interop: software
+INFO: Video decoding: software
+INFO: Texture: 1920x1080

@@ -1,0 +1,78 @@
+From ce241c2876219a585b78e04c96a1679cf2f20741 Mon Sep 17 00:00:00 2001
+From: Eric Schoville <eric@schoville.com>
+Date: Sat, 26 Sep 2026 10:53:59 -0500
+Subject: [PATCH] Fix launching apps on a new display on Android 17+
+
+On Android 17 (API 37) and later, tapping an app icon in the launcher of
+a display created with --new-display did nothing: the launcher routes icon
+taps through the desktop mode "desk" path, but no desk could be created on
+the virtual display, so the launch was silently dropped.
+
+Android 17 introduced per-display desktop windowing: for a display that
+can host tasks, the system decides whether it is eligible for desktop
+mode. A desk is only created for an eligible display, and eligibility
+requires the display to allow a content mode switch, which is
+incompatible with FLAG_SHOULD_SHOW_SYSTEM_DECORATIONS -- the very flag
+scrcpy set so the launcher would appear also made the display ineligible
+for desktop mode.
+
+Set VIRTUAL_DISPLAY_FLAG_ALLOWS_CONTENT_MODE_SWITCH instead on API 37+
+when system decorations are requested. The system then manages system
+decorations itself and treats the display as desktop-eligible, so the
+launcher can create a desk and launch apps. This flag is silently ignored
+if either FLAG_OWN_CONTENT_ONLY or FLAG_AUTO_MIRROR is set, so
+OWN_CONTENT_ONLY is no longer set in that case.
+
+Fixes #7048 <https://github.com/Genymobile/scrcpy/issues/7048>
+---
+ .../java/com/genymobile/scrcpy/AndroidVersions.java    |  1 +
+ .../com/genymobile/scrcpy/video/NewDisplayCapture.java | 10 ++++++++--
+ 2 files changed, 9 insertions(+), 2 deletions(-)
+
+diff --git a/server/src/main/java/com/genymobile/scrcpy/AndroidVersions.java b/server/src/main/java/com/genymobile/scrcpy/AndroidVersions.java
+index 5303924aab..37574df3ec 100644
+--- a/server/src/main/java/com/genymobile/scrcpy/AndroidVersions.java
++++ b/server/src/main/java/com/genymobile/scrcpy/AndroidVersions.java
+@@ -28,5 +28,6 @@ private AndroidVersions() {
+     public static final int API_33_ANDROID_13 = Build.VERSION_CODES.TIRAMISU;
+     public static final int API_34_ANDROID_14 = Build.VERSION_CODES.UPSIDE_DOWN_CAKE;
+     public static final int API_35_ANDROID_15 = Build.VERSION_CODES.VANILLA_ICE_CREAM;
++    public static final int API_37_ANDROID_17 = 37;
+ 
+ }
+diff --git a/server/src/main/java/com/genymobile/scrcpy/video/NewDisplayCapture.java b/server/src/main/java/com/genymobile/scrcpy/video/NewDisplayCapture.java
+index 5ed4c7325f..0d32cee14d 100644
+--- a/server/src/main/java/com/genymobile/scrcpy/video/NewDisplayCapture.java
++++ b/server/src/main/java/com/genymobile/scrcpy/video/NewDisplayCapture.java
+@@ -41,6 +41,7 @@ public class NewDisplayCapture extends SurfaceCapture {
+     private static final int VIRTUAL_DISPLAY_FLAG_TOUCH_FEEDBACK_DISABLED = 1 << 13;
+     private static final int VIRTUAL_DISPLAY_FLAG_OWN_FOCUS = 1 << 14;
+     private static final int VIRTUAL_DISPLAY_FLAG_DEVICE_DISPLAY_GROUP = 1 << 15;
++    private static final int VIRTUAL_DISPLAY_FLAG_ALLOWS_CONTENT_MODE_SWITCH = 1 << 17;
+ 
+     private final VirtualDisplayListener vdListener;
+     private final NewDisplay newDisplay;
+@@ -210,16 +211,21 @@ public void prepare() {
+ 
+     public void startNew(Surface surface) {
+         try {
++            boolean contentModeSwitch = vdSystemDecorations && Build.VERSION.SDK_INT >= AndroidVersions.API_37_ANDROID_17;
++
+             int flags = VIRTUAL_DISPLAY_FLAG_PUBLIC
+                     | VIRTUAL_DISPLAY_FLAG_PRESENTATION
+-                    | VIRTUAL_DISPLAY_FLAG_OWN_CONTENT_ONLY
+                     | VIRTUAL_DISPLAY_FLAG_SUPPORTS_TOUCH
+                     | VIRTUAL_DISPLAY_FLAG_ROTATES_WITH_CONTENT;
++            if (!contentModeSwitch) {
++                flags |= VIRTUAL_DISPLAY_FLAG_OWN_CONTENT_ONLY;
++            }
+             if (vdDestroyContent) {
+                 flags |= VIRTUAL_DISPLAY_FLAG_DESTROY_CONTENT_ON_REMOVAL;
+             }
+             if (vdSystemDecorations) {
+-                flags |= VIRTUAL_DISPLAY_FLAG_SHOULD_SHOW_SYSTEM_DECORATIONS;
++                flags |= contentModeSwitch ? VIRTUAL_DISPLAY_FLAG_ALLOWS_CONTENT_MODE_SWITCH
++                        : VIRTUAL_DISPLAY_FLAG_SHOULD_SHOW_SYSTEM_DECORATIONS;
+             }
+             if (Build.VERSION.SDK_INT >= AndroidVersions.API_33_ANDROID_13) {
+                 flags |= VIRTUAL_DISPLAY_FLAG_TRUSTED

@@ -1,0 +1,166 @@
+[
+  {
+    "file": "filEFD00B4DC98D230BBEE7AA2C32915448",
+    "export_name": "<none>"
+  },
+  {
+    "file": "fil40E5A8E132500B03BAD6B19B7B30958B",
+    "export_name": "swscale-5.dll"
+  },
+  {
+    "file": "fil8B4613152A4548D3FD408F542CB13D85",
+    "export_name": "avformat-58.dll"
+  },
+  {
+    "file": "filAD5FB7801CDD15AF08DEA50523F2E4CF",
+    "export_name": "brotlidec.dll"
+  },
+  {
+    "file": "fil7833E534870A67B673E26297C1B81EEC",
+    "export_name": "freetype.dll"
+  },
+  {
+    "file": "fil965A6F9714C5FBDF3D563CF9E9A7177D",
+    "export_name": "freetype6.dll"
+  },
+  {
+    "file": "filAFCACDCB48F834C1CAD7D71C1CC09A59",
+    "export_name": "libpng16.dll"
+  },
+  {
+    "file": "fil6376245C3F7E850D9DC4623A80C4E0C8",
+    "export_name": "avutil-56.dll"
+  },
+  {
+    "file": "fil71773AAED7847318B89C928EDB30EFFD",
+    "export_name": "MFCM90.dll"
+  },
+  {
+    "file": "fil36CF1F1853A94E9BA24945BB6A668844",
+    "export_name": "<none>"
+  },
+  {
+    "file": "fil0F0D517344A4EF76FF9E7DA49A50FF37",
+    "export_name": "avdevice-58.dll"
+  },
+  {
+    "file": "fil52A461532ECD611C9C43AE0A6CECE789",
+    "export_name": "brotlicommon.dll"
+  },
+  {
+    "file": "filC0F4E45A535E9203ED0DD5EC366A6B6F",
+    "export_name": "bz2.dll"
+  },
+  {
+    "file": "fil3E9EA535D17CAD90805680B5E0A13C08",
+    "export_name": "MSVCP90.dll"
+  },
+  {
+    "file": "fil86A69C988BBDEBEFF4B83BA75330AAE9",
+    "export_name": "swresample-3.dll"
+  },
+  {
+    "file": "filD6597288A0DBE1F14E11A49D0F1E8987",
+    "export_name": "libexpat-1.dll"
+  },
+  {
+    "file": "fil5B8B64B3D07A19A644622979D3634324",
+    "export_name": "MSVCR100.dll"
+  },
+  {
+    "file": "filDF1AC7C35FF5F1D1EE2970F01D2BBDA3",
+    "export_name": "libcharset.dll"
+  },
+  {
+    "file": "fil61BFAAD15A0F5BC4F54F48512F7FC7F6",
+    "export_name": "<none>"
+  },
+  {
+    "file": "fil44F30135708B4A90F1DC671757A33B7A",
+    "export_name": "<none>"
+  },
+  {
+    "file": "fil320116CC98DCB11D79A7A1892667816D",
+    "export_name": "d3dx9_43.dll"
+  },
+  {
+    "file": "fil4759FD814725ED7BA7C9667C94D8FF7D",
+    "export_name": "chord_native.dll"
+  },
+  {
+    "file": "filAFD241F919CBE4F3A14C921FAFDE17CB",
+    "export_name": "mfc90.dll"
+  },
+  {
+    "file": "fil79ADF3E8C4EE50A956262BC27A667BCF",
+    "export_name": "libexpat.dll"
+  },
+  {
+    "file": "fil97CC81E62927D386CB754EEA4416CF30",
+    "export_name": "pthreadVC2.dll"
+  },
+  {
+    "file": "filEDD0F49DD8BAC842ED610B657C11F061",
+    "export_name": "brotlienc.dll"
+  },
+  {
+    "file": "filA11ED384E7497C4131E39E8151474D0F",
+    "export_name": "MSVCR90.dll"
+  },
+  {
+    "file": "fil0C9D7DAA9FC2CAE69EFB5F5F37BFE738",
+    "export_name": "mfc90u.dll"
+  },
+  {
+    "file": "filE2854A885AE3F22AA8D48B3F6DAB8E05",
+    "export_name": "<none>"
+  },
+  {
+    "file": "filA804FE7264B6C5149D3FAFCCD50945CD",
+    "export_name": "zlib1.dll"
+  },
+  {
+    "file": "fil385FCCFCC3678477151C991105E09AAB",
+    "export_name": "<none>"
+  },
+  {
+    "file": "filBFAA5F93565A8D6C8F8924EE9B954987",
+    "export_name": "<none>"
+  },
+  {
+    "file": "fil366DF4EE46DB8278A686C65CF5DEA4EB",
+    "export_name": "libiconv.dll"
+  },
+  {
+    "file": "fil82D36BEBC804A4A5CD94E9E52583BC57",
+    "export_name": "msvcm90.dll"
+  },
+  {
+    "file": "fil16685DC0086F8FB51C1A5F199AF937C2",
+    "export_name": "<none>"
+  },
+  {
+    "file": "filF4376DFB441D6CDA34C3B3DC716767A8",
+    "export_name": "MFCM90U.dll"
+  },
+  {
+    "file": "fil3B2CF9AFC0053B2C0899776E40AC21C4",
+    "export_name": "libpng14-14.dll"
+  },
+  {
+    "file": "fil19F5C64500F14D4D7EAC0A4F937B5CF2",
+    "export_name": "avcodec-58.dll"
+  },
+  {
+    "file": "fil33AE6C330E1F5BDEACDF247138D15550",
+    "export_name": "<none>"
+  },
+  {
+    "file": "fil06F9A4E69D0D1D99C19EB9B347120096",
+    "export_name": "avfilter-7.dll"
+  },
+  {
+    "file": "fil1442353B92ECE5E57D90503F1351261F",
+    "export_name": "ss_conn_lib2.dll"
+  }
+]

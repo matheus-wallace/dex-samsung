@@ -1,11 +1,12 @@
 //! Experimental Rust session launcher using the verified scrcpy backend.
 
-use dex_protocol::desktop::{native_desktop_detected, Profile};
+use dex_protocol::desktop::{empty_desks, native_desktop_detected, Profile};
 
 use std::{
     collections::BTreeSet,
     env,
     error::Error,
+    fs, io,
     path::PathBuf,
     process::{Child, Command},
     thread,
@@ -45,12 +46,80 @@ fn shell(adb: &PathBuf, serial: &str, args: &[&str]) -> Result<String, Box<dyn E
     Ok(String::from_utf8(output.stdout)?)
 }
 
+fn read_settings() -> io::Result<String> {
+    let Some(home) = env::var_os("HOME") else {
+        return Ok(String::new());
+    };
+    match fs::read_to_string(PathBuf::from(home).join(".config/dex-ubuntu/session.conf")) {
+        Err(error) if error.kind() == io::ErrorKind::NotFound => Ok(String::new()),
+        result => result,
+    }
+}
+
+fn session_state(adb: &PathBuf, serial: &str) -> Option<PathBuf> {
+    let boot_id = shell(adb, serial, &["cat", "/proc/sys/kernel/random/boot_id"]).ok()?;
+    let boot_id = boot_id.trim();
+    if boot_id.len() != 36 || !boot_id.bytes().all(|b| b.is_ascii_hexdigit() || b == b'-') {
+        return None;
+    }
+    let state = env::var_os("XDG_STATE_HOME")
+        .map(PathBuf::from)
+        .or_else(|| env::var_os("HOME").map(|home| PathBuf::from(home).join(".local/state")))?;
+    let state = state.join("dex-ubuntu/displays").join(boot_id);
+    fs::create_dir_all(&state).ok()?;
+    Some(state)
+}
+
+fn tidy_disconnected_desks(
+    adb: &PathBuf,
+    serial: &str,
+    state: &PathBuf,
+) -> Result<(), Box<dyn Error>> {
+    let active = display_ids(&shell(
+        adb,
+        serial,
+        &["cmd", "display", "get-displays", "-i"],
+    )?)?;
+    for entry in fs::read_dir(state)? {
+        let entry = entry?;
+        let Ok(id) = entry.file_name().to_string_lossy().parse::<u32>() else {
+            continue;
+        };
+        if id == 0 || active.contains(&id) || !entry.file_type()?.is_file() {
+            continue;
+        }
+        let dump = shell(adb, serial, &["wm", "shell", "dump"])?;
+        let Some(desks) = empty_desks(&dump, id) else {
+            continue;
+        };
+        for desk in desks {
+            shell(
+                adb,
+                serial,
+                &[
+                    "wm",
+                    "shell",
+                    "desktopmode",
+                    "removeDesk",
+                    &desk.to_string(),
+                ],
+            )?;
+            println!("Requested cleanup of empty desk {desk} on disconnected display {id}.");
+        }
+        let dump = shell(adb, serial, &["wm", "shell", "dump"])?;
+        if matches!(empty_desks(&dump, id), Some(desks) if desks.is_empty()) {
+            fs::remove_file(entry.path())?;
+        }
+    }
+    Ok(())
+}
+
 fn main() -> Result<(), Box<dyn Error>> {
     let mut args = env::args().skip(1);
     let mut adb = PathBuf::from("adb");
     let mut scrcpy = PathBuf::from("tools/scrcpy-linux-x86_64-v5.0.1/scrcpy");
     let mut serial = None;
-    let mut profile = Profile::Smooth;
+    let mut profile = None;
     let mut server = None;
     let mut print_fps = false;
     let mut no_audio = false;
@@ -61,7 +130,9 @@ fn main() -> Result<(), Box<dyn Error>> {
             "--adb" => adb = args.next().ok_or("missing --adb value")?.into(),
             "--scrcpy" => scrcpy = args.next().ok_or("missing --scrcpy value")?.into(),
             "--profile" => {
-                profile = Profile::parse(&args.next().ok_or("missing --profile value")?)?
+                profile = Some(Profile::parse(
+                    &args.next().ok_or("missing --profile value")?,
+                )?)
             }
             "--server" => {
                 server = Some(PathBuf::from(args.next().ok_or("missing --server value")?))
@@ -71,9 +142,9 @@ fn main() -> Result<(), Box<dyn Error>> {
             "--software-decode" => software_decode = true,
             "--help" | "-h" => {
                 println!("dex-desktop --serial DEVICE [--adb PATH] [--scrcpy PATH]");
-                println!("  [--profile smooth|light|compatibility] [--server PATH] [--print-fps] [--no-audio] [--software-decode]");
+                println!("  [--profile smooth|light|performance|compatibility] [--server PATH] [--print-fps] [--no-audio] [--software-decode]");
                 println!(
-                    "Default: 1080p, up to 60 FPS, 16 Mbps, OpenGL rendering. Close its window to end."
+                    "Default: 1080p, up to 60 FPS, 28 Mbps, OpenGL rendering. Close its window to end."
                 );
                 return Ok(());
             }
@@ -83,12 +154,43 @@ fn main() -> Result<(), Box<dyn Error>> {
     let serial = serial
         .filter(|s| !s.is_empty() && !s.starts_with('-'))
         .ok_or("--serial is required; device selection is never automatic")?;
+    let settings = read_settings()?;
+    let setting = |key| {
+        settings.lines().rev().find_map(|line| {
+            let (name, value) = line.split_once('=')?;
+            (name.trim() == key).then(|| value.trim())
+        })
+    };
+    let profile = match profile
+        .or_else(|| setting("DEX_PROFILE").and_then(|value| Profile::parse(value).ok()))
+    {
+        Some(profile) => profile,
+        None => match env::var("DEX_PROFILE") {
+            Ok(value) => Profile::parse(&value)?,
+            Err(env::VarError::NotPresent) => Profile::Smooth,
+            Err(error) => return Err(error.into()),
+        },
+    };
     let query = ["cmd", "display", "get-displays", "-i"];
     let before = display_ids(&shell(&adb, &serial, &query)?)?;
     let api: u32 = shell(&adb, &serial, &["getprop", "ro.build.version.sdk"])?
         .trim()
         .parse()?;
     let patched = api >= 37;
+    let state = if patched
+        && shell(&adb, &serial, &["getprop", "ro.product.manufacturer"])?
+            .trim()
+            .eq_ignore_ascii_case("samsung")
+    {
+        session_state(&adb, &serial)
+    } else {
+        None
+    };
+    if let Some(state) = &state {
+        if let Err(error) = tidy_disconnected_desks(&adb, &serial, state) {
+            eprintln!("Could not clean up disconnected DeX displays: {error}");
+        }
+    }
     if patched && server.is_none() {
         server = Some(PathBuf::from("tools/scrcpy-android17-build/scrcpy-server"));
     }
@@ -100,6 +202,10 @@ fn main() -> Result<(), Box<dyn Error>> {
         "--display-ime-policy=local",
         "--window-title=DeX Ubuntu - desktop do celular",
     ]);
+    if profile == Profile::Smooth {
+        // Keep the requested 1080p definition if the encoder needs to retry.
+        command.arg("--no-downsize-on-error");
+    }
     if let Some(path) = server {
         command.env(
             "SCRCPY_SERVER_PATH",
@@ -114,6 +220,7 @@ fn main() -> Result<(), Box<dyn Error>> {
     // Optional Ubuntu Intel media driver, extracted locally from APT packages.
     // Only this child receives the library paths; system configuration is unchanged.
     let vaapi_lib = PathBuf::from("tools/vaapi/usr/lib/x86_64-linux-gnu");
+    let software_decode = software_decode || setting("DEX_HARDWARE_DECODE") == Some("off");
     if !software_decode
         && profile != Profile::Compatibility
         && vaapi_lib.join("dri/iHD_drv_video.so").is_file()
@@ -133,10 +240,10 @@ fn main() -> Result<(), Box<dyn Error>> {
         // Override the profile's automatic hardware probing explicitly.
         command.arg("--hwdec=disabled");
     }
-    if print_fps {
+    if print_fps || setting("DEX_PRINT_FPS") == Some("on") {
         command.arg("--print-fps");
     }
-    if no_audio {
+    if no_audio || setting("DEX_AUDIO") == Some("off") {
         command.arg("--no-audio");
     }
     let mut session = Session(command.spawn()?);
@@ -178,6 +285,11 @@ fn main() -> Result<(), Box<dyn Error>> {
             thread::sleep(Duration::from_millis(200));
         }
         println!("Native desktop ready on temporary display {new_id}. Close the scrcpy window to finish.");
+        if let Some(state) = &state {
+            if let Err(error) = fs::write(state.join(&id), []) {
+                eprintln!("Could not record display {new_id} for cleanup: {error}");
+            }
+        }
     } else {
         shell(
             &adb,
@@ -196,7 +308,12 @@ fn main() -> Result<(), Box<dyn Error>> {
             "Temporary display {new_id} ready in freeform mode. Close the scrcpy window to finish."
         );
     }
-    if !session.0.wait()?.success() {
+    let status = session.0.wait()?;
+    if let Some(state) = &state {
+        // The display can outlive the client briefly. Leave the marker for reconnect.
+        let _ = tidy_disconnected_desks(&adb, &serial, state);
+    }
+    if !status.success() {
         return Err("scrcpy exited with an error".into());
     }
     Ok(())

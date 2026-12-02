@@ -1,8 +1,10 @@
 package com.genymobile.scrcpy.control;
 
 import com.genymobile.scrcpy.util.Ln;
+import com.genymobile.scrcpy.display.DisplayInfo;
 import android.content.ComponentName;
 import android.os.Build;
+import android.view.MotionEvent;
 import java.lang.reflect.Method;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicBoolean;
@@ -10,8 +12,51 @@ import java.util.concurrent.atomic.AtomicBoolean;
 /** Session-only workaround for Samsung's stuck secondary-display overview. */
 public final class RecentsRecovery {
     private static final AtomicBoolean PENDING = new AtomicBoolean();
+    // The scrcpy controller is the sole caller of onTouch.
+    private static int downDisplay = -1;
+    private static int downX;
+    private static int downY;
+    private static long downPointer;
 
     private RecentsRecovery() { }
+
+    public static void onTouch(int displayId, DisplayInfo display, int action, long pointer, int x, int y, int button) {
+        boolean primary = button == 0 || button == MotionEvent.BUTTON_PRIMARY;
+        if (action == MotionEvent.ACTION_DOWN) {
+            downDisplay = primary ? displayId : -1;
+            downPointer = pointer;
+            downX = x;
+            downY = y;
+            return;
+        }
+        boolean tap = action == MotionEvent.ACTION_UP && primary && displayId == downDisplay && pointer == downPointer;
+        downDisplay = -1;
+        if (!tap) {
+            return;
+        }
+        int dpi = display.getDpi();
+        float slop = 8 * (dpi / 160f);
+        if (Math.abs(x - downX) > slop || Math.abs(y - downY) > slop) {
+            return;
+        }
+        int height = display.getSize().getHeight();
+        if (isHomeOrBack(x, y, height, dpi) || (isOutsideOverview(x, y, display) && isOutsideOverview(downX, downY, display))) {
+            schedule(displayId);
+        }
+    }
+
+    private static boolean isOutsideOverview(int x, int y, DisplayInfo display) {
+        // Observed One UI 9 layout at 1080p/160 dpi. Leave a margin around the
+        // card and leave the entire taskbar to Android. Other sizes are unverified.
+        if (display.getDpi() != 160 || display.getSize().getWidth() != 1920 || display.getSize().getHeight() != 1080) {
+            return false;
+        }
+        return y < 1000 && (x < 460 || x > 1460 || y < 40 || y > 985);
+    }
+
+    static boolean supportsDisplay(int displayId) {
+        return displayId > 0 && Build.VERSION.SDK_INT >= 37 && "samsung".equalsIgnoreCase(Build.MANUFACTURER);
+    }
 
     // This client's tested Samsung three-button navigation layout, in dp.
     // The Recents button at x=53dp is deliberately excluded.
@@ -22,9 +67,7 @@ public final class RecentsRecovery {
     }
 
     public static void schedule(final int displayId) {
-        if (displayId <= 0 || Build.VERSION.SDK_INT < 37
-                || !"samsung".equalsIgnoreCase(Build.MANUFACTURER)
-                || !PENDING.compareAndSet(false, true)) {
+        if (!supportsDisplay(displayId) || !PENDING.compareAndSet(false, true)) {
             return;
         }
         Thread worker = new Thread(() -> {
@@ -66,7 +109,7 @@ public final class RecentsRecovery {
     // Explicit integration-test entry point, same scope as the navigation hook.
     public static void main(String[] args) throws Exception {
         int displayId = Integer.parseInt(args[0]);
-        if (displayId <= 0 || Build.VERSION.SDK_INT < 37 || !"samsung".equalsIgnoreCase(Build.MANUFACTURER)) {
+        if (!supportsDisplay(displayId)) {
             throw new IllegalArgumentException("Only Samsung secondary displays on Android 17+");
         }
         dismiss(displayId);

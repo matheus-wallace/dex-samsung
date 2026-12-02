@@ -1,0 +1,6 @@
+{
+  "uuid": "dex-ubuntu@matheus-wallace",
+  "name": "DeX Ubuntu",
+  "description": "Status e controles da conexão DeX por USB",
+  "shell-version": ["45", "46", "47", "48", "49", "50"]
+}

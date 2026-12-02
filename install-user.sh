@@ -11,7 +11,10 @@ app_dir="$HOME/.local/share/dex-ubuntu"
 bin_dir="$HOME/.local/bin"
 unit_dir="$HOME/.config/systemd/user"
 desktop_dir="$HOME/.local/share/applications"
+extension_id="dex-ubuntu@matheus-wallace"
+extension_dir="$HOME/.local/share/gnome-shell/extensions/$extension_id"
 mkdir -p "$bin_dir" "$app_dir/tools" "$unit_dir" "$desktop_dir"
+mkdir -p "$extension_dir"
 unit="$unit_dir/dex-ubuntu.service"
 if [[ -f $unit ]] && ! grep -q '^# Managed by DeX Ubuntu$' "$unit"; then
     echo 'Refusing to replace an unrelated existing systemd unit' >&2
@@ -62,4 +65,14 @@ EOF
 systemd-analyze --user verify "$unit"
 systemctl --user daemon-reload
 systemctl --user enable dex-ubuntu.service
-echo 'Installed. Start with: systemctl --user start dex-ubuntu.service'
+if command -v gnome-extensions >/dev/null 2>&1; then
+    install -m 644 gnome-extension/metadata.json "$extension_dir/metadata.json"
+    install -m 644 gnome-extension/extension.js "$extension_dir/extension.js"
+    enabled_extensions=$(gsettings get org.gnome.shell enabled-extensions)
+    if [[ $enabled_extensions != *"$extension_id"* ]]; then
+        gsettings set org.gnome.shell enabled-extensions "${enabled_extensions%]}, '$extension_id']"
+    fi
+    gnome-extensions enable "$extension_id" || true
+fi
+systemctl --user start dex-ubuntu.service
+echo 'Installed and started. The DeX indicator appears in the GNOME top bar.'

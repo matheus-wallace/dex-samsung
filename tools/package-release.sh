@@ -57,7 +57,7 @@ Priority: optional
 Architecture: amd64
 Maintainer: DeX Ubuntu contributors
 Depends: libc6 (>= 2.39), libgcc-s1, libudev1, procps, systemd, util-linux
-Recommends: android-sdk-platform-tools-common, gnome-shell, libgl1
+Recommends: android-sdk-platform-tools-common, gnome-shell, libgl1, gvfs-backends, libnotify-bin
 Suggests: intel-media-va-driver, mesa-va-drivers
 Homepage: https://github.com/matheus-wallace/dex-samsung
 Description: Android desktop session over USB for Ubuntu

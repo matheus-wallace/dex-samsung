@@ -7,6 +7,7 @@ import android.app.WallpaperManager;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.graphics.Canvas;
+import android.graphics.Color;
 import android.graphics.Paint;
 import android.graphics.PixelFormat;
 import android.graphics.RectF;
@@ -109,10 +110,16 @@ public final class DesktopWallpaper implements AutoCloseable {
         try {
             Canvas canvas = surface.lockCanvas(null);
             try {
-                float scale = Math.max((float) width / image.getWidth(), (float) height / image.getHeight());
+                canvas.drawColor(Color.BLACK);
+                // Fill as much of the desktop as possible without enlarging the source.
+                float coverScale = Math.max((float) width / image.getWidth(), (float) height / image.getHeight());
+                float scale = Math.min(1f, coverScale);
                 float w = image.getWidth() * scale;
                 float h = image.getHeight() * scale;
-                RectF dst = new RectF((width - w) / 2, (height - h) / 2, (width + w) / 2, (height + h) / 2);
+                // Align the bitmap to whole pixels, including with odd-sized displays.
+                int left = Math.round((width - w) / 2);
+                int top = Math.round((height - h) / 2);
+                RectF dst = new RectF(left, top, left + w, top + h);
                 canvas.drawBitmap(image, null, dst, new Paint(Paint.FILTER_BITMAP_FLAG));
             } finally {
                 surface.unlockCanvasAndPost(canvas);

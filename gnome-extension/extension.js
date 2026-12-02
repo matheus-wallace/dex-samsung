@@ -17,6 +17,7 @@ const PROFILES = [
 const SWITCHES = [
     ['DEX_AUDIO', 'Áudio do celular', true],
     ['DEX_HARDWARE_DECODE', 'Decodificar vídeo pela GPU', true],
+    ['DEX_VIDEO_SMOOTHING', 'Suavizar vídeo (8 ms)', false],
     ['DEX_PRINT_FPS', 'Registrar FPS no log', false],
 ];
 
@@ -35,6 +36,7 @@ export default class DexUbuntuExtension extends Extension {
         this._indicator.menu.addAction('Abrir / reconectar DeX', () => this._run('restart'));
         this._indicator.menu.addAction('Parar DeX', () => this._run('stop'));
         this._indicator.menu.addAction('Iniciar observador USB', () => this._run('start'));
+        this._indicator.menu.addAction('Arquivos do celular', () => this._openPhoneFiles());
         this._addSettings();
         this._indicator.accessible_name = 'DeX Ubuntu';
         Main.panel.addToStatusArea('dex-ubuntu', this._indicator);
@@ -130,6 +132,17 @@ export default class DexUbuntuExtension extends Extension {
             if (previous)
                 this._showSettings(previous);
             Main.notifyError('DeX Ubuntu', `Não foi possível salvar as configurações: ${error.message}`);
+        }
+    }
+
+    _openPhoneFiles() {
+        try {
+            Gio.Subprocess.new(
+                ['/usr/bin/gjs', '-m', this.dir.get_child('open-phone-files.js').get_path()],
+                Gio.SubprocessFlags.NONE,
+            );
+        } catch (error) {
+            Main.notifyError('DeX Ubuntu', `Não foi possível abrir os arquivos do celular. ${error.message}`);
         }
     }
 

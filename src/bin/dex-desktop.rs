@@ -144,7 +144,7 @@ fn main() -> Result<(), Box<dyn Error>> {
                 println!("dex-desktop --serial DEVICE [--adb PATH] [--scrcpy PATH]");
                 println!("  [--profile smooth|light|performance|compatibility] [--server PATH] [--print-fps] [--no-audio] [--software-decode]");
                 println!(
-                    "Default: 1080p, up to 60 FPS, 28 Mbps, OpenGL rendering. Close its window to end."
+                    "Default: adaptive display (initially 1080p), up to 60 FPS, 28 Mbps, OpenGL rendering."
                 );
                 return Ok(());
             }
@@ -203,8 +203,10 @@ fn main() -> Result<(), Box<dyn Error>> {
         "--window-title=DeX Ubuntu - desktop do celular",
     ]);
     if profile == Profile::Smooth {
-        // Keep the requested 1080p definition if the encoder needs to retry.
-        command.arg("--no-downsize-on-error");
+        command.args(["--flex-display", "--no-downsize-on-error"]);
+    }
+    if setting("DEX_VIDEO_SMOOTHING") == Some("on") {
+        command.arg("--video-buffer=8");
     }
     if let Some(path) = server {
         command.env(

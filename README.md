@@ -202,7 +202,7 @@ https://github.com/Genymobile/scrcpy/issues/7189
 
 | Perfil | Resolução / DPI | Limite FPS | Bitrate | Renderização |
 | --- | --- | --- | --- | --- |
-| `smooth` (padrão) | 1920x1080 / 160 | 60 | 28 Mbps | OpenGL |
+| `smooth` (padrão) | adaptativa, inicia em 1920x1080 / 160 | 60 | 28 Mbps | OpenGL |
 | `light` | 1600x900 / 160 | 60 | 8 Mbps | OpenGL |
 | `performance` | 1280x720 / 160 | 60 | 6 Mbps | OpenGL |
 | `compatibility` | 1920x1080 / 160 | 30 | 8 Mbps | Software |
@@ -221,9 +221,14 @@ O log da sessão final confirmou `Renderer: opengl`, `Interop: vaapi`,
 O teste anterior com OpenGL/decodificação software alcançou 56 FPS em movimento.
 Isso não é um benchmark controlado de latência, CPU ou ganho percentual.
 FPS baixo em cena estática é normal; 60 é um teto, não uma promessa constante.
-No perfil `smooth`, o cliente mantém 1080p em vez de reduzir a resolução em
-caso de erro do encoder. O servidor pede um novo quadro-chave nos primeiros
-quadros da tela virtual para renovar a imagem depois que o desktop aparece.
+No perfil `smooth`, a tela virtual acompanha o tamanho da janela. O Android
+redesenha a interface nessa resolução, o que evita reduzir uma imagem de 1080p
+para exibir numa janela menor. Os outros perfis mantêm as resoluções da tabela.
+A fila de vídeo fica desligada por padrão para reduzir a latência de interação.
+A opção **Suavizar vídeo (8 ms)** no menu do GNOME adiciona uma fila curta para
+regularizar a entrega dos quadros. O perfil `smooth` preserva a resolução
+solicitada se o encoder precisar tentar novamente. O servidor pede um novo quadro-chave nos
+primeiros quadros da tela virtual para renovar a imagem quando o desktop aparece.
 No S24, H.264 a 28 Mbps manteve VA-API e cerca de 60 FPS durante a rolagem.
 Em uma comparação dos primeiros quadros com a captura direta, a média de SSIM
 após o fundo aparecer passou de 0,989 com 16 Mbps para 0,993 com o ajuste.
@@ -324,8 +329,10 @@ As escolhas valem na próxima conexão. **Abrir / reconectar DeX** reaplica
 as preferências imediatamente.
 
 No Samsung com Android 17, o servidor usa uma cópia em memória do wallpaper
-estático da tela inicial como fundo da tela virtual. O fundo é atualizado
-ao reconectar. Papéis de parede animados não são reproduzidos.
+estático da tela inicial como fundo da tela virtual. A imagem mantém a
+proporção e é centralizada sem ampliação. Se ela for estreita demais para
+preencher a tela, o espaço restante fica preto. O fundo é atualizado ao
+reconectar. Papéis de parede animados não são reproduzidos.
 
 ```bash
 # Consultar / parar / desabilitar a abertura automática
@@ -334,6 +341,19 @@ journalctl --user -u dex-ubuntu.service -n 40 --no-pager
 systemctl --user stop dex-ubuntu.service
 systemctl --user disable --now dex-ubuntu.service
 ```
+
+### Transferir arquivos por USB
+
+Com o celular conectado e desbloqueado, abra as opções USB no Android e
+selecione **Transferência de arquivos**. Se aparecer um pedido de acesso aos
+dados, toque em **Permitir**. No menu do DeX Ubuntu no GNOME, clique em
+**Arquivos do celular**. O mesmo atalho aparece no menu de contexto do ícone
+do DeX Ubuntu na lista de aplicativos.
+
+No app Arquivos, abra o armazenamento do celular. Copie ou arraste arquivos
+e pastas nos dois sentidos. No Android, fotos da câmera geralmente ficam em
+`DCIM/Camera`, e arquivos baixados ficam em `Download`. O atalho usa o
+suporte MTP do GNOME e funciona com o desktop do DeX fechado.
 
 ### Recuperação de Recentes no S24 / One UI 9
 

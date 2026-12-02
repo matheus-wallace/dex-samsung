@@ -44,7 +44,8 @@ if [[ -f $unit ]] && ! grep -q '^# Managed by DeX Ubuntu$' "$unit"; then
     exit 1
 fi
 if [[ $app_dir != "$repo_dir" ]]; then
-    mkdir -p "$bin_dir" "$app_dir/tools/scrcpy-android17-build"
+    mkdir -p "$bin_dir" "$app_dir/tools/scrcpy-android17-build" "$app_dir/gnome-extension"
+    install -m 644 gnome-extension/open-phone-files.js "$app_dir/gnome-extension/"
     for binary in dex-desktop dex-diagnose dex-usb-watch; do
         install -m 755 "target/release/$binary" "$bin_dir/$binary"
     done
@@ -86,7 +87,11 @@ Exec=/usr/bin/systemctl --user restart dex-ubuntu.service
 Icon=$icon_path
 Terminal=false
 Categories=Utility;
-Actions=Stop;
+Actions=PhoneFiles;Stop;
+
+[Desktop Action PhoneFiles]
+Name=Arquivos do celular
+Exec=/usr/bin/gjs -m "$app_dir/gnome-extension/open-phone-files.js"
 
 [Desktop Action Stop]
 Name=Parar DeX Ubuntu
@@ -99,7 +104,7 @@ systemctl --user start dex-ubuntu.service
 if command -v gnome-extensions >/dev/null 2>&1; then
     mkdir -p "$extension_dir"
     install -m 644 gnome-extension/metadata.json "$extension_dir/metadata.json"
-    install -m 644 gnome-extension/extension.js "$extension_dir/extension.js"
+    install -m 644 gnome-extension/{extension,open-phone-files}.js "$extension_dir/"
     install -m 644 gnome-extension/dex.png "$extension_dir/dex.png"
     enabled_extensions=$(gsettings get org.gnome.shell enabled-extensions)
     if [[ $enabled_extensions != *"$extension_id"* ]]; then

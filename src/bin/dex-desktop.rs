@@ -142,9 +142,9 @@ fn main() -> Result<(), Box<dyn Error>> {
             "--software-decode" => software_decode = true,
             "--help" | "-h" => {
                 println!("dex-desktop --serial DEVICE [--adb PATH] [--scrcpy PATH]");
-                println!("  [--profile smooth|light|compatibility] [--server PATH] [--print-fps] [--no-audio] [--software-decode]");
+                println!("  [--profile smooth|light|performance|compatibility] [--server PATH] [--print-fps] [--no-audio] [--software-decode]");
                 println!(
-                    "Default: 1080p, up to 60 FPS, 16 Mbps, OpenGL rendering. Close its window to end."
+                    "Default: 1080p, up to 60 FPS, 28 Mbps, OpenGL rendering. Close its window to end."
                 );
                 return Ok(());
             }
@@ -202,6 +202,10 @@ fn main() -> Result<(), Box<dyn Error>> {
         "--display-ime-policy=local",
         "--window-title=DeX Ubuntu - desktop do celular",
     ]);
+    if profile == Profile::Smooth {
+        // Keep the requested 1080p definition if the encoder needs to retry.
+        command.arg("--no-downsize-on-error");
+    }
     if let Some(path) = server {
         command.env(
             "SCRCPY_SERVER_PATH",

@@ -11,6 +11,7 @@ const SERVICE = 'dex-ubuntu.service';
 const PROFILES = [
     ['smooth', '1080p · até 60 FPS'],
     ['light', '900p · até 60 FPS · leve'],
+    ['performance', '720p · até 60 FPS · desempenho'],
     ['compatibility', '1080p · até 30 FPS · compatibilidade'],
 ];
 const SWITCHES = [

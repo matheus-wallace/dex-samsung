@@ -1,0 +1,53 @@
+--- a/server/src/main/java/com/genymobile/scrcpy/video/SurfaceEncoder.java
++++ b/server/src/main/java/com/genymobile/scrcpy/video/SurfaceEncoder.java
+@@ -17,6 +17,7 @@
+ import android.media.MediaCodecInfo;
+ import android.media.MediaFormat;
+ import android.os.Build;
++import android.os.Bundle;
+ import android.os.Looper;
+ import android.os.SystemClock;
+ import android.view.Surface;
+@@ -29,6 +30,7 @@
+ public class SurfaceEncoder implements AsyncProcessor {
+
+     private static final int DEFAULT_I_FRAME_INTERVAL = 10; // seconds
++    private static final long DESKTOP_REFRESH_FRAME_DELAY_US = 250_000;
+     private static final int REPEAT_FRAME_DELAY_US = 100_000; // repeat after 100ms
+     private static final String KEY_MAX_FPS_TO_ENCODER = "max-fps-to-encoder";
+
+@@ -251,6 +253,9 @@
+
+     private void encode(MediaCodec codec, Streamer streamer) throws IOException {
+         MediaCodec.BufferInfo bufferInfo = new MediaCodec.BufferInfo();
++        boolean refreshDesktop = capture instanceof NewDisplayCapture
++                && Build.VERSION.SDK_INT >= AndroidVersions.API_37_ANDROID_17;
++        long firstFrameTimeUs = Long.MIN_VALUE;
+
+         boolean eos;
+         do {
+@@ -264,6 +269,24 @@
+                         // If this is not a config packet, then it contains a frame
+                         firstFrameSent = true;
+                         consecutiveErrors = 0;
++                        if (refreshDesktop && !eos) {
++                            if (firstFrameTimeUs == Long.MIN_VALUE) {
++                                firstFrameTimeUs = bufferInfo.presentationTimeUs;
++                            } else if (bufferInfo.presentationTimeUs - firstFrameTimeUs >= DESKTOP_REFRESH_FRAME_DELAY_US) {
++                                refreshDesktop = false;
++                                // The first key frame can precede composition of the desktop. Ask
++                                // once for an independent frame after the startup transition.
++                                if ((bufferInfo.flags & MediaCodec.BUFFER_FLAG_KEY_FRAME) == 0) {
++                                    Bundle parameters = new Bundle();
++                                    parameters.putInt(MediaCodec.PARAMETER_KEY_REQUEST_SYNC_FRAME, 0);
++                                    try {
++                                        codec.setParameters(parameters);
++                                    } catch (IllegalArgumentException | IllegalStateException e) {
++                                        Ln.d("Desktop startup key frame not supported by this encoder");
++                                    }
++                                }
++                            }
++                        }
+                     }
+
+                     ByteBuffer codecBuffer = codec.getOutputBuffer(outputBufferId);

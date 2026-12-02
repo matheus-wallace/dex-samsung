@@ -2,7 +2,6 @@ package com.genymobile.scrcpy.control;
 
 import com.genymobile.scrcpy.util.Ln;
 import com.genymobile.scrcpy.display.DisplayInfo;
-import com.genymobile.scrcpy.wrappers.ServiceManager;
 import android.content.ComponentName;
 import android.os.Build;
 import android.view.MotionEvent;
@@ -21,10 +20,7 @@ public final class RecentsRecovery {
 
     private RecentsRecovery() { }
 
-    public static void onTouch(int displayId, int action, long pointer, int x, int y, int button) {
-        if (!supportsDisplay(displayId)) {
-            return;
-        }
+    public static void onTouch(int displayId, DisplayInfo display, int action, long pointer, int x, int y, int button) {
         boolean primary = button == 0 || button == MotionEvent.BUTTON_PRIMARY;
         if (action == MotionEvent.ACTION_DOWN) {
             downDisplay = primary ? displayId : -1;
@@ -36,10 +32,6 @@ public final class RecentsRecovery {
         boolean tap = action == MotionEvent.ACTION_UP && primary && displayId == downDisplay && pointer == downPointer;
         downDisplay = -1;
         if (!tap) {
-            return;
-        }
-        DisplayInfo display = ServiceManager.getDisplayManager().getDisplayInfo(displayId);
-        if (display == null) {
             return;
         }
         int dpi = display.getDpi();
@@ -62,7 +54,7 @@ public final class RecentsRecovery {
         return y < 1000 && (x < 460 || x > 1460 || y < 40 || y > 985);
     }
 
-    private static boolean supportsDisplay(int displayId) {
+    static boolean supportsDisplay(int displayId) {
         return displayId > 0 && Build.VERSION.SDK_INT >= 37 && "samsung".equalsIgnoreCase(Build.MANUFACTURER);
     }
 

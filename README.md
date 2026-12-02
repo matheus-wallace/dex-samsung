@@ -202,11 +202,13 @@ https://github.com/Genymobile/scrcpy/issues/7189
 
 | Perfil | Resolução / DPI | Limite FPS | Bitrate | Renderização |
 | --- | --- | --- | --- | --- |
-| `smooth` (padrão) | 1920x1080 / 160 | 60 | 16 Mbps | OpenGL |
+| `smooth` (padrão) | 1920x1080 / 160 | 60 | 28 Mbps | OpenGL |
 | `light` | 1600x900 / 160 | 60 | 8 Mbps | OpenGL |
+| `performance` | 1280x720 / 160 | 60 | 6 Mbps | OpenGL |
 | `compatibility` | 1920x1080 / 160 | 30 | 8 Mbps | Software |
 
-`smooth` e `light` tentam decodificação acelerada. Neste host faltavam
+`smooth`, `light` e `performance` tentam decodificação acelerada. O perfil
+`performance` processa 56% menos pixels por quadro que 1080p. Neste host faltavam
 `intel-media-va-driver` e `libigdgmm12`; os pacotes oficiais Ubuntu foram
 baixados por APT e extraídos em `tools/vaapi`, sem instalação global. O
 inicializador passa LIBVA/LD_LIBRARY_PATH somente ao processo filho.
@@ -219,6 +221,12 @@ O log da sessão final confirmou `Renderer: opengl`, `Interop: vaapi`,
 O teste anterior com OpenGL/decodificação software alcançou 56 FPS em movimento.
 Isso não é um benchmark controlado de latência, CPU ou ganho percentual.
 FPS baixo em cena estática é normal; 60 é um teto, não uma promessa constante.
+No perfil `smooth`, o cliente mantém 1080p em vez de reduzir a resolução em
+caso de erro do encoder. O servidor pede um novo quadro-chave nos primeiros
+quadros da tela virtual para renovar a imagem depois que o desktop aparece.
+No S24, H.264 a 28 Mbps manteve VA-API e cerca de 60 FPS durante a rolagem.
+Em uma comparação dos primeiros quadros com a captura direta, a média de SSIM
+após o fundo aparecer passou de 0,989 com 16 Mbps para 0,993 com o ajuste.
 
 ```bash
 # Abrir a sessão refinada
@@ -261,7 +269,7 @@ O script verifica os hashes, extrai em uma pasta temporária, aplica também
 Compila com Java e SDK existentes. Mantém a licença upstream no arquivo fonte original. Os
 hashes fixam os bytes usados nesta investigação; não são assinaturas digitais.
 Backend compilado neste ambiente: SHA-256
-`725d4fd997a546d7dd0c9ea2091424cca7df4b084532e21628f7af2ab0d572d6`.
+`04a213fbb541224389924043586dae9380a29d428e7fde67e2fd0d10275e4623`.
 
 Logs/capturas de validação: `refinement-android17.log`, `refined-session.log`,
 `refinement-patched-app.png`, `refinement-patched-recents.png` e

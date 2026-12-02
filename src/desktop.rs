@@ -4,6 +4,7 @@
 pub enum Profile {
     Smooth,
     Light,
+    Performance,
     Compatibility,
 }
 
@@ -12,8 +13,9 @@ impl Profile {
         match value {
             "smooth" => Ok(Self::Smooth),
             "light" => Ok(Self::Light),
+            "performance" => Ok(Self::Performance),
             "compatibility" => Ok(Self::Compatibility),
-            _ => Err("profile must be smooth, light or compatibility"),
+            _ => Err("profile must be smooth, light, performance or compatibility"),
         }
     }
 
@@ -22,7 +24,7 @@ impl Profile {
             Self::Smooth => [
                 "--new-display=1920x1080/160",
                 "--max-fps=60",
-                "--video-bit-rate=16M",
+                "--video-bit-rate=28M",
                 "--hwdec=auto",
                 "--render-driver=opengl",
             ],
@@ -30,6 +32,13 @@ impl Profile {
                 "--new-display=1600x900/160",
                 "--max-fps=60",
                 "--video-bit-rate=8M",
+                "--hwdec=auto",
+                "--render-driver=opengl",
+            ],
+            Self::Performance => [
+                "--new-display=1280x720/160",
+                "--max-fps=60",
+                "--video-bit-rate=6M",
                 "--hwdec=auto",
                 "--render-driver=opengl",
             ],

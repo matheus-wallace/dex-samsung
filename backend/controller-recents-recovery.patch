@@ -11,21 +11,18 @@
          return injectKeyEvent(action, keycode, repeat, metaState, Device.INJECT_MODE_ASYNC);
      }
  
-@@ -519,6 +523,13 @@
+@@ -519,6 +523,10 @@
  
          Point point = pair.first;
          int targetDisplayId = pair.second;
-+        if (displayId == Device.DISPLAY_ID_NONE && action == MotionEvent.ACTION_UP) {
-+            DisplayInfo navigationDisplay = ServiceManager.getDisplayManager().getDisplayInfo(targetDisplayId);
-+            if (navigationDisplay != null && RecentsRecovery.isHomeOrBack(point.getX(), point.getY(),
-+                    navigationDisplay.getSize().getHeight(), navigationDisplay.getDpi())) {
-+                RecentsRecovery.schedule(targetDisplayId);
-+            }
++        if (displayId == Device.DISPLAY_ID_NONE && (action == MotionEvent.ACTION_DOWN || action == MotionEvent.ACTION_UP
++                || action == MotionEvent.ACTION_CANCEL)) {
++            RecentsRecovery.onTouch(targetDisplayId, action, pointerId, point.getX(), point.getY(), actionButton);
 +        }
  
          int pointerIndex = pointersState.getPointerIndex(pointerId);
          if (pointerIndex == -1) {
-@@ -744,6 +755,9 @@
+@@ -744,6 +752,9 @@
          if (actionDisplayId == Device.DISPLAY_ID_NONE) {
              return false;
          }

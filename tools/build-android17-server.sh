@@ -12,7 +12,9 @@ trap 'rm -rf -- "$build_stage"' EXIT
 tar -xzf tools/scrcpy-v5.0.1-source.tar.gz -C "$build_stage"
 patch --fuzz=0 -p1 -d "$build_stage/scrcpy-5.0.1" < tools/scrcpy-pr7055.patch
 patch --fuzz=0 -p1 -d "$build_stage/scrcpy-5.0.1" < backend/controller-recents-recovery.patch
+patch --fuzz=0 -p1 -d "$build_stage/scrcpy-5.0.1" < backend/desktop-wallpaper.patch
 cp backend/RecentsRecovery.java "$build_stage/scrcpy-5.0.1/server/src/main/java/com/genymobile/scrcpy/control/"
+cp backend/DesktopWallpaper.java "$build_stage/scrcpy-5.0.1/server/src/main/java/com/genymobile/scrcpy/video/"
 export ANDROID_HOME="${ANDROID_HOME:-$HOME/Android/Sdk}"
 export ANDROID_PLATFORM="${ANDROID_PLATFORM:-37.0}"
 export ANDROID_BUILD_TOOLS="${ANDROID_BUILD_TOOLS:-36.0.0}"

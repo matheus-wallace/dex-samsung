@@ -1,0 +1,44 @@
+--- a/server/src/main/java/com/genymobile/scrcpy/video/NewDisplayCapture.java
++++ b/server/src/main/java/com/genymobile/scrcpy/video/NewDisplayCapture.java
+@@ -66,6 +66,7 @@
+     private VideoConstraints videoConstraints;
+
+     private VirtualDisplay virtualDisplay;
++    private DesktopWallpaper wallpaper;
+     private Size videoSize;
+     private Size displaySize; // the logical size of the display (including rotation)
+     private Size physicalSize; // the physical size of the display (without rotation)
+@@ -242,6 +243,10 @@
+             setCurrentVirtualDisplay(vd); // used for client resize
+             int virtualDisplayId = vd.getDisplay().getDisplayId();
+             Ln.i("New display: " + displaySize.getWidth() + "x" + displaySize.getHeight() + "/" + dpi + " (id=" + virtualDisplayId + ")");
++
++            if (contentModeSwitch) {
++                wallpaper = DesktopWallpaper.open(virtualDisplayId, displaySize.getWidth(), displaySize.getHeight());
++            }
+
+             if (displayImePolicy != -1) {
+                 ServiceManager.getWindowManager().setDisplayImePolicy(virtualDisplayId, displayImePolicy);
+@@ -282,6 +287,11 @@
+             startNew(surface);
+         } else {
+             virtualDisplay.setSurface(surface);
++            if (wallpaper != null && !wallpaper.matches(displaySize.getWidth(), displaySize.getHeight())) {
++                wallpaper.close();
++                wallpaper = DesktopWallpaper.open(virtualDisplay.getDisplay().getDisplayId(),
++                        displaySize.getWidth(), displaySize.getHeight());
++            }
+         }
+
+         if (vdListener != null) {
+@@ -300,6 +310,10 @@
+
+     @Override
+     public void release() {
++        if (wallpaper != null) {
++            wallpaper.close();
++            wallpaper = null;
++        }
+         displayMonitor.stopAndRelease();
+
+         if (debouncer != null) {

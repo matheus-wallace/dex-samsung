@@ -57,6 +57,42 @@ pub fn native_desktop_detected(dump: &str, display_id: u32) -> bool {
     })
 }
 
+/// Select only unnamed desks whose task lists are explicitly empty.
+pub fn empty_desks(dump: &str, display_id: u32) -> Option<Vec<u32>> {
+    let repository = dump.split_once("DesktopUserRepositories:")?.1;
+    let repository = repository.split_once("Preserved Displays")?.0;
+    let header = format!("Display #{display_id}:");
+    let Some((_, display)) = repository.split_once(&header) else {
+        return Some(Vec::new());
+    };
+    let display = display
+        .split("Display #")
+        .next()?
+        .split("DesktopRepository")
+        .next()?;
+    Some(
+        display
+            .split("Desk #")
+            .skip(1)
+            .filter_map(|desk| {
+                let (id, state) = desk.split_once(':')?;
+                [
+                    "activeTasks=[]",
+                    "visibleTasks=[]",
+                    "minimizedTasks=[]",
+                    "freeformTasksInZOrder=[]",
+                    "deskName=null",
+                    "tiledTasks={}",
+                ]
+                .iter()
+                .all(|entry| state.lines().any(|line| line.trim() == *entry))
+                .then(|| id.trim().parse::<u32>().ok().filter(|id| *id != 0))
+                .flatten()
+            })
+            .collect(),
+    )
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -90,5 +126,18 @@ mod tests {
         ));
         assert!(!native_desktop_detected("desktopExternalDisplayIds=[]", 10));
         assert!(!native_desktop_detected("activeTask displayId=10", 10));
+    }
+
+    #[test]
+    fn only_returns_empty_unnamed_desks_on_the_requested_display() {
+        let empty = "activeTasks=[]\nvisibleTasks=[]\nminimizedTasks=[]\nfreeformTasksInZOrder=[]\ntiledTasks={}\n";
+        let dump = format!(
+            "DesktopUserRepositories:\nDisplay #10:\nDesk #100:\n{empty}deskName=null\n\
+             Desk #101:\n{empty}deskName=Work\nDesk #102:\nactiveTasks=[42]\ndeskName=null\n\
+             Display #11:\nDesk #103:\n{empty}deskName=null\nPreserved Displays\n"
+        );
+        assert_eq!(empty_desks(&dump, 10), Some(vec![100]));
+        assert_eq!(empty_desks(&dump, 11), Some(vec![103]));
+        assert_eq!(empty_desks("unknown repository format", 10), None);
     }
 }

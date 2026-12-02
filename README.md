@@ -76,7 +76,7 @@ docker run --rm --user "$(id -u):$(id -g)" \
   -v "$PWD:/work" -w /work rust:1.100.1 cargo test --offline
 ```
 
-Validação realizada: 17 testes passaram em Docker com Rust 1.100.1.
+Validação realizada: 18 testes passaram em Docker com Rust 1.100.1.
 `cargo fmt --check` e `cargo clippy --offline --all-targets -- -D warnings`
 também passaram.
 
@@ -261,11 +261,28 @@ O script verifica os hashes, extrai em uma pasta temporária, aplica também
 Compila com Java e SDK existentes. Mantém a licença upstream no arquivo fonte original. Os
 hashes fixam os bytes usados nesta investigação; não são assinaturas digitais.
 Backend compilado neste ambiente: SHA-256
-`cbeebc27ed128c5169c2f2b32af3193b0a55a14610a45c3cdeed4e2eaeace896`.
+`725d4fd997a546d7dd0c9ea2091424cca7df4b084532e21628f7af2ab0d572d6`.
 
 Logs/capturas de validação: `refinement-android17.log`, `refined-session.log`,
 `refinement-patched-app.png`, `refinement-patched-recents.png` e
 `refinement-patched-home-from-recents.png`.
+
+## Releases automáticas
+
+O GitHub Actions publica o instalador `.deb`, o arquivo `.tar.gz` e os
+respectivos checksums SHA-256 na aba **Releases**. O fluxo compila o cliente
+Rust e inclui o servidor Android que estiver versionado no commit da tag.
+
+Com as mudanças já no GitHub, crie e envie uma tag no commit que quer lançar:
+
+```bash
+git tag -a v0.1.0-preview2 -m "DeX Ubuntu v0.1.0-preview2"
+git push origin v0.1.0-preview2
+```
+
+Tags com sufixo, como `v0.1.0-preview2`, viram prévias. Tags como `1.0.1` e
+`v1.0.1` geram uma release estável. A tag deve apontar para um commit que
+já inclua o fluxo e os arquivos do instalador.
 
 ## Instalação local e conexão USB automática
 
@@ -291,7 +308,16 @@ A retirada e reinserção física do cabo ainda precisam de validação do usuá
 Ao fechar a janela, o observador continua ativo sem reabri-la imediatamente.
 Reconectar o cabo ou abrir **DeX Ubuntu** pelo menu permite iniciar novamente.
 Ao perder a conexão, o observador encerra o grupo de processos daquela sessão.
-São três testes do filtro/latch USB, dentro dos 17 testes Rust aprovados.
+São três testes do filtro/latch USB, dentro dos 18 testes Rust aprovados.
+
+Em **Vídeo e áudio** no painel do GNOME, é possível escolher o perfil, desligar
+o áudio ou a decodificação por GPU e registrar o FPS no log do serviço.
+As escolhas valem na próxima conexão. **Abrir / reconectar DeX** reaplica
+as preferências imediatamente.
+
+No Samsung com Android 17, o servidor usa uma cópia em memória do wallpaper
+estático da tela inicial como fundo da tela virtual. O fundo é atualizado
+ao reconectar. Papéis de parede animados não são reproduzidos.
 
 ```bash
 # Consultar / parar / desabilitar a abertura automática
@@ -302,6 +328,11 @@ systemctl --user disable --now dex-ubuntu.service
 ```
 
 ### Recuperação de Recentes no S24 / One UI 9
+
+A One UI pode manter mesas vazias de telas virtuais removidas e atingir o
+limite de mesas, desabilitando o botão **+**. O cliente registra os IDs das
+telas que criou durante o boot do telefone e, ao fechar ou reconectar, remove
+apenas mesas vazias e sem nome cujas telas já foram desconectadas.
 
 Foi reproduzida uma `com.android.quickstep.RecentsActivity` que permanecia na
 tela secundária mesmo após Home e Voltar. O backend local agora aguarda 200 ms
